@@ -4,6 +4,7 @@ import { ProgressCounter } from "../../components/ProgressCounter";
 import { CountdownTimer } from "./CountdownTimer";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { PassagePanel } from "./PassagePanel";
+import { PassageText } from "./PassageText";
 import { QuestionPanel } from "./QuestionPanel";
 import type { QuizSession } from "./useQuizSession";
 import type { SessionConfig } from "./types";
@@ -38,19 +39,25 @@ export function QuizScreen({ session, config }: Props): JSX.Element {
         <PassagePanel
           key={question.id}
           questionId={question.id}
-          passage={question.passage}
+          hasPassage={question.passage !== null}
         />
-        <div className="min-h-0 overflow-y-auto">
-          <QuestionPanel
-            question={question}
-            mode={config.mode}
-            selectedLabel={session.selectedLabel}
-            feedback={session.feedback}
-            submitting={session.submitting}
-            onSelect={session.select}
-            onConfirm={session.confirm}
-            onNext={session.goNext}
-          />
+        {/* spec: §Layout.3a — question + options first, the extracted passage text below them. */}
+        <div className="min-h-0 space-y-4 overflow-y-auto">
+          {/* Auto-height wrapper: QuestionPanel's `h-full` resolves against an auto-height parent,
+              so the card sizes to its content and leaves room for the text below it. */}
+          <div>
+            <QuestionPanel
+              question={question}
+              mode={config.mode}
+              selectedLabel={session.selectedLabel}
+              feedback={session.feedback}
+              submitting={session.submitting}
+              onSelect={session.select}
+              onConfirm={session.confirm}
+              onNext={session.goNext}
+            />
+          </div>
+          {question.passage && <PassageText text={question.passage.text} />}
         </div>
       </main>
 

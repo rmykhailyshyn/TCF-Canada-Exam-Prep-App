@@ -20,9 +20,9 @@ test.describe("Reading learning flow", () => {
     await expect(page.getByText("Listening · Learning")).toHaveCount(0);
     await expect(page.getByText(/Reading · Learning/)).toBeVisible();
 
-    // spec: reading-quiz-ui §Layout.3a — the original passage image renders above the OCR text. The
+    // spec: reading-quiz-ui §Layout.3a — the original passage image renders in the passage panel. The
     // dev seed writes real placeholder PNGs, so the image loads (naturalWidth > 0) rather than
-    // falling back to text-only.
+    // falling back to the "image unavailable" note.
     await expect(readingQuiz.passageImage).toBeVisible();
     await expect
       .poll(() => readingQuiz.passageImageNaturalWidth())

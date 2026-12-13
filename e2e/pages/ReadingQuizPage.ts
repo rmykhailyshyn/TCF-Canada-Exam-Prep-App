@@ -1,7 +1,7 @@
 import { type Locator, type Page } from "@playwright/test";
 
 // spec: docs/specs/reading-quiz-ui.md
-// Page Object for the reading quiz screen: passage panel (image + OCR text), answer options, and
+// Page Object for the reading quiz screen: passage panel (image), answer options, and
 // the confirm/feedback/next controls.
 export class ReadingQuizPage {
   readonly page: Page;
@@ -15,7 +15,7 @@ export class ReadingQuizPage {
     this.page = page;
     // spec: reading-quiz-ui §Layout.3–4 — passage panel above the options.
     this.passageHeading = page.getByRole("heading", { name: "Passage" });
-    // spec: reading-quiz-ui §Layout.3a — original passage image above the OCR text.
+    // spec: reading-quiz-ui §Layout.3a — original passage image in the passage panel.
     this.passageImage = page.getByRole("img", {
       name: "Original passage document",
     });
@@ -43,7 +43,7 @@ export class ReadingQuizPage {
   }
 
   // Decoded intrinsic width of the passage image — > 0 once the real PNG has loaded (vs the
-  // text-only fallback). spec: reading-quiz-ui §Layout.3a.
+  // "image unavailable" fallback). spec: reading-quiz-ui §Layout.3a, 3c.
   async passageImageNaturalWidth(): Promise<number> {
     return this.passageImage.evaluate(
       (img: HTMLImageElement) => img.naturalWidth,
