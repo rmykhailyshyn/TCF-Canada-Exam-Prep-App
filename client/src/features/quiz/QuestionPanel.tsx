@@ -50,7 +50,7 @@ export function QuestionPanel({
   const answered = feedback !== null;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6">
+    <div className="flex min-h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6">
       <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
         Question {question.sequence}
       </h2>

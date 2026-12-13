@@ -43,8 +43,9 @@ export function QuizScreen({ session, config }: Props): JSX.Element {
         />
         {/* spec: §Layout.3a — question + options first, the extracted passage text below them. */}
         <div className="min-h-0 space-y-4 overflow-y-auto">
-          {/* Auto-height wrapper: QuestionPanel's `h-full` resolves against an auto-height parent,
-              so the card sizes to its content and leaves room for the text below it. */}
+          {/* Auto-height wrapper: QuestionPanel's `min-h-full` resolves against an auto-height
+              parent, so the card sizes to its content and leaves room for the text below it
+              (without it the card would fill the whole pane and push the text below the fold). */}
           <div>
             <QuestionPanel
               question={question}

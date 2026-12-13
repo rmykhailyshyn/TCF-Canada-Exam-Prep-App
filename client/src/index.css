@@ -31,6 +31,33 @@
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-white;
   }
+
+  /* Always-visible, unobtrusive scrollbars on scrollable panels. macOS hides overlay
+     scrollbars until you actively scroll, so scrollable content (e.g. the reading passage
+     and question panels) had no visible affordance that it continued. Styling the WebKit
+     scrollbar opts those containers out of the overlay behaviour on fine-pointer devices. */
+  @media (pointer: fine) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: theme("colors.slate.300") transparent;
+    }
+    *::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: theme("colors.slate.300");
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: theme("colors.slate.400");
+    }
+  }
 }
 
 @layer components {
