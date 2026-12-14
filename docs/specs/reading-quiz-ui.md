@@ -15,7 +15,7 @@ Provide a quiz interface for the reading comprehension section. The user reads a
 
 - In scope:
   - Passage display alongside question and answer options
-  - Passage panel shows the **original passage image** with the **OCR'd passage text directly below it**
+  - Passage panel shows the **original passage image**; the **OCR'd passage text** is shown in the question panel, below the question and its options
   - 4-option (A–D) single-select multiple-choice nteraction
   - Learning mode: confirm-answer step, correct/incorrect highlight, LLM explanation display
   - Real mode: countdown timer, no per-answer feedback
@@ -43,9 +43,9 @@ Provide a quiz interface for the reading comprehension section. The user reads a
 ### Layout
 
 3. The screen is split: the passage panel on the left (or top on narrow viewports), question panel on the right (or bottom).
-   3a. Within the passage panel, the **original passage image is displayed on top** and the **OCR'd passage text directly below it** (image first, then text). The image is the source PNG that the passage was OCR'd from (reading-import spec — `passages.source_file`); the text is `passages.text`. Showing both lets the user read the authoritative original and fall back to the searchable/selectable OCR text.
-   3b. The passage image is rendered scaled to the panel width (preserving aspect ratio); it is not cropped. Both the image and the text scroll together within the passage panel.
-   3c. If the passage image cannot be loaded (file missing on disk — e.g. a question bank imported without its media), the panel degrades gracefully to **OCR text only**, with no broken-image placeholder.
+   3a. The **passage panel (left) shows the original passage image only**; the **OCR'd passage text is shown in the question panel (right), below the question and its options**. The image is the source PNG that the passage was OCR'd from (reading-import spec — `passages.source_file`); the text is `passages.text`. Splitting them keeps the authoritative original at full panel width while the searchable/selectable OCR text sits with the question it answers. (Revised 2026-09-13 — previously both were stacked in the left panel, image above text.)
+   3b. The passage image is rendered scaled to the panel width (preserving aspect ratio); it is not cropped. The image scrolls within the passage panel; the OCR text scrolls with the question panel, independently of it.
+   3c. If the passage image cannot be loaded (file missing on disk — e.g. a question bank imported without its media), the passage panel degrades gracefully to a short "image unavailable" note, with no broken-image placeholder. The OCR text is unaffected — it is in the question panel and remains readable.
 4. The passage panel is scrollable independently of the question panel.
 5. A question counter ("Question 3 of 9" — reflects the filtered band size in learning mode, or "Question 3 of 39" in real mode) is visible at all times.
 6. Real mode only: a countdown timer is visible in the header throughout the session.
@@ -100,8 +100,9 @@ Error (file missing on disk):                404  { "data": null, "error": { "co
 ```
 
 The client renders `<img src="/api/questions/:id/passage-image">` and, on the image's `error`
-event (any 404), falls back to OCR-text-only per Behaviour.3c — so the session payload needs no
-new field (presence is probed by attempting to load the image).
+event (any 404), replaces it with the "image unavailable" note per Behaviour.3c (the OCR text in the
+question panel is unaffected) — so the session payload needs no new field (presence is probed by
+attempting to load the image).
 
 ## Acceptance criteria
 
@@ -110,9 +111,9 @@ Testable pass/fail conditions. Each maps back to the behaviours above.
 - [ ] The setup screen lets the user pick mode (Learning / Real); in learning mode the six labelled difficulty bands are presented. (Behaviour.1)
 - [ ] The Start button is disabled until a difficulty is selected (learning) or the mode is confirmed (real). (Behaviour.2)
 - [ ] The layout splits passage (left, or top on narrow viewports) and question panel (right, or bottom), and the passage panel scrolls independently of the question panel. (Behaviour.3, 4)
-- [ ] The passage panel renders the original passage image on top with the OCR'd passage text directly below it; the image is scaled to panel width preserving aspect ratio. (Behaviour.3a, 3b)
+- [ ] The passage panel renders the original passage image only, scaled to panel width preserving aspect ratio; the OCR'd passage text is rendered in the question panel, below the question and its options. (Behaviour.3a, 3b)
 - [ ] `GET /api/questions/:id/passage-image` returns the image bytes for a reading question's passage with the correct `Content-Type`, and 404 `PASSAGE_IMAGE_NOT_FOUND` when there is no passage image or the file is missing on disk. (API contract)
-- [ ] When the passage image fails to load, the panel shows OCR text only with no broken-image placeholder. (Behaviour.3c)
+- [ ] When the passage image fails to load, the passage panel shows an "image unavailable" note with no broken-image placeholder, and the OCR text in the question panel is still shown. (Behaviour.3c)
 - [ ] The question counter shows the filtered band size in learning mode (e.g. "Question 3 of 9") and "Question N of 39" in real mode. (Behaviour.5)
 - [ ] A countdown timer is shown in the header in real mode. (Behaviour.6)
 - [ ] Selecting one of A–D marks a pending selection without recording an answer; "Confirm answer" becomes active and finalises the choice, which cannot be undone. (Behaviour.7, 8, 9, 10)
@@ -155,3 +156,12 @@ Testable pass/fail conditions. Each maps back to the behaviours above.
 - 2026-06-23: `passages.source_file` is now stored RELATIVE to `MEDIA_DIR` (under the `reading/`
   subfolder); `getPassageImage` resolves it against `MEDIA_DIR` (default `<repo-root>/data/media`).
   The dev seed writes placeholder PNGs into `MEDIA_DIR/reading/`. Serve behaviour is unchanged.
+- 2026-09-13: **Layout revision (Rule 4).** Moved the OCR'd passage text out of the left passage
+  panel and into the right question panel, below the question and its options (Behaviour.3a–3c).
+  Requested directly by the human: the left panel is now the original document image alone, so the
+  scan is not squeezed by the text beneath it, and the extracted text reads alongside the question
+  rather than under the image. `GET /api/questions/:id/passage-image` and the data model are
+  unchanged. Status stays implemented.
+- 2026-12-12: Completed the 2026-09-13 layout revision. Scope, the API contract's client-fallback
+  note and the Behaviour.3a/3b and 3c acceptance criteria still described the old stacked layout
+  (image above text; text-only fallback); they now match Behaviour.3a–3c. No behaviour change.

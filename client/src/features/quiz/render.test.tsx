@@ -76,10 +76,22 @@ describe("render smoke tests", () => {
     expect(html).toContain("Question 3 of 9");
     expect(html).toContain("⏱");
     expect(html).toContain("Submit exam");
-    expect(html).toContain("Un passage de compréhension écrite.");
-    // spec: reading-quiz-ui §Layout.3a — the passage image is rendered above the OCR text.
+    // spec: reading-quiz-ui §Layout.3a (revised 2026-09-13) — the left panel carries the original
+    // image alone; the extracted OCR text sits in the RIGHT panel, below the question + options.
     expect(html).toContain("/api/questions/1/passage-image");
     expect(html).toContain("Original passage document");
+    expect(html).toContain("Extracted text");
+    expect(html).toContain("Un passage de compréhension écrite.");
+    // Order in the markup proves the placement: image (left pane) → question → options → text.
+    expect(html.indexOf("Original passage document")).toBeLessThan(
+      html.indexOf("Quel est le sujet du texte ?"),
+    );
+    expect(html.indexOf("Quel est le sujet du texte ?")).toBeLessThan(
+      html.indexOf("Extracted text"),
+    );
+    expect(html.indexOf("Option D")).toBeLessThan(
+      html.indexOf("Un passage de compréhension écrite."),
+    );
   });
 
   // spec: docs/specs/reading-quiz-ui.md §Learning mode feedback.11–13
