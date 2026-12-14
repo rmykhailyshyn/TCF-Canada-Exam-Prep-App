@@ -123,6 +123,7 @@ export default tseslint.config(
       "**/*.test.{ts,tsx}",
       "**/*.spec.ts",
       "**/test-support/**/*.{ts,tsx}",
+      "**/*.test-support.ts",
     ],
     rules: {
       "invariants/portable-core-no-node-builtins": "off",

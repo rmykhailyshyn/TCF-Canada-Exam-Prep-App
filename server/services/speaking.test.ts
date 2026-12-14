@@ -9,16 +9,18 @@ import {
 import { type TestDb, cleanupDbs, freshDb } from "../test-support/db";
 import { type FakeMediaStore, fakeMediaStore } from "../test-support/fakes";
 import {
-  audioKeyFor,
-  audioUrlFor,
   completeSpeakingSessionUnscored,
-  contentTypeForKey,
   createSpeakingSession,
-  extensionForMime,
   getResponseAudioKey,
   getSpeakingSession,
   storeRecording,
 } from "./speaking";
+import {
+  audioKeyFor,
+  audioUrlFor,
+  contentTypeForKey,
+  extensionForMime,
+} from "./speaking-shared";
 
 // spec: docs/specs/speaking-session.md §Behaviour.3–6, 12, 15, 17a; §API contract
 // spec: docs/specs/content-deploy.md §Behaviour.5, 7 (portable practice-only path)
