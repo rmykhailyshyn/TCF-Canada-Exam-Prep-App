@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
-    "@libsql/client": "^0.17.4",
+    "@libsql/client": "^0.18.0",
     "dotenv": "^16.4.7",
-    "drizzle-orm": "^0.38.3",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.12.32"
   }
 }
